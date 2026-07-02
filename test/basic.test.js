@@ -76,4 +76,13 @@ describe('EXIF MCP Server', () => {
       assert(content.includes(`function ${func}`), `Should contain ${func} helper function`);
     }
   });
+
+  it('should preserve image format when stripping EXIF data', async () => {
+    const indexPath = path.join(__dirname, '../index.js');
+    const content = await readFile(indexPath, 'utf8');
+
+    assert(content.includes('function getSharpOutputFormat'), 'Should map extensions to sharp output formats');
+    assert(content.includes('toFormat(outputFormat'), 'Should write stripped images using the source format');
+    assert(!content.includes('.jpeg({ quality: 95 })'), 'Should not force all stripped images to JPEG');
+  });
 });
