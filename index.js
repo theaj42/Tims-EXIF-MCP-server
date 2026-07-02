@@ -41,6 +41,28 @@ function validateImageFile(filepath) {
   }
 }
 
+function getSharpOutputFormat(filepath) {
+  const ext = path.extname(filepath).toLowerCase();
+  const formats = {
+    '.jpg': 'jpeg',
+    '.jpeg': 'jpeg',
+    '.png': 'png',
+    '.tiff': 'tiff',
+    '.tif': 'tiff',
+    '.webp': 'webp',
+    '.avif': 'avif',
+    '.heic': 'heif',
+    '.heif': 'heif'
+  };
+
+  const format = formats[ext];
+  if (!format) {
+    throw new Error(`Unsupported output format for EXIF stripping: ${ext}`);
+  }
+
+  return format;
+}
+
 function createSafeBackupDir(originalPath) {
   const dir = path.dirname(originalPath);
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -781,12 +803,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             await writeFile(backupPath, originalData);
           }
           
-          // Use sharp to strip EXIF data while preserving specific fields
+          const outputFormat = getSharpOutputFormat(safePath);
+
+          // Use sharp to strip EXIF data while preserving the original file format
           const image = sharp(safePath);
           
           // Create a clean image without EXIF data
           const cleanImageBuffer = await image
-            .jpeg({ quality: 95 }) // Use high quality to minimize degradation
+            .toFormat(outputFormat, { quality: 95 })
             .toBuffer();
           
           // If we need to keep specific fields, we'd need to re-add them
