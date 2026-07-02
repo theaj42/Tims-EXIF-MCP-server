@@ -3,7 +3,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import exifr from 'exifr';
-import { readFile, rename, stat, mkdir, writeFile } from 'fs/promises';
+import { copyFile, readFile, rename, stat, mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import { existsSync, createWriteStream } from 'fs';
 import archiver from 'archiver';
@@ -593,8 +593,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               // Backup if requested
               if (backup) {
                 const backupPath = path.join(backupDir, path.basename(safePath));
-                await rename(safePath, backupPath);
-                await rename(backupPath, finalPath);
+                await copyFile(safePath, backupPath);
+                await rename(safePath, finalPath);
               } else {
                 await rename(safePath, finalPath);
               }

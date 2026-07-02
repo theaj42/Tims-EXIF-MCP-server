@@ -76,4 +76,12 @@ describe('EXIF MCP Server', () => {
       assert(content.includes(`function ${func}`), `Should contain ${func} helper function`);
     }
   });
+
+  it('should preserve backups when renaming files', async () => {
+    const indexPath = path.join(__dirname, '../index.js');
+    const content = await readFile(indexPath, 'utf8');
+
+    assert(content.includes('copyFile(safePath, backupPath)'), 'Should copy originals into backup directory');
+    assert(!content.includes('rename(backupPath, finalPath)'), 'Should not move backup copy into final path');
+  });
 });
