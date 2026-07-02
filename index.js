@@ -15,11 +15,12 @@ function validateFilePath(filepath) {
     throw new Error('Invalid file path provided');
   }
   
-  // Convert to absolute path to prevent relative path traversal
+  // Convert to absolute path and require it to stay within the workspace.
   const absolutePath = path.resolve(filepath);
+  const relativePath = path.relative(process.cwd(), absolutePath);
   
-  // Check for path traversal attempts
-  if (absolutePath.includes('..') || !absolutePath.startsWith(process.cwd())) {
+  // Check for path traversal attempts without allowing sibling prefix matches.
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
     throw new Error('Path traversal detected - access denied');
   }
   

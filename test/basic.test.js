@@ -60,6 +60,14 @@ describe('EXIF MCP Server', () => {
     }
   });
 
+  it('should use relative path containment checks', async () => {
+    const indexPath = path.join(__dirname, '../index.js');
+    const content = await readFile(indexPath, 'utf8');
+
+    assert(content.includes('path.relative(process.cwd(), absolutePath)'), 'Should compare resolved paths with path.relative');
+    assert(!content.includes('absolutePath.startsWith(process.cwd())'), 'Should not rely on prefix string matching for containment');
+  });
+
   it('should have helper functions for code organization', async () => {
     const indexPath = path.join(__dirname, '../index.js');
     const content = await readFile(indexPath, 'utf8');
